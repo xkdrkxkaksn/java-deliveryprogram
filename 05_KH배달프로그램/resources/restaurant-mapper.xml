@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+ <mapper namespace="restaurantMapper">
+
+    <resultMap id="restaurantResultSet" type="restaurant">
+        <id column="REST_NO" property="restNo"/>
+        <result column="REST_NAME" property="restName"/>
+        <result column="CATEGORY" property="category"/>
+        <result column="MIN_PRICE" property="minPrice"/>
+        <result column="DELIVERY_FEE" property="deliveryFee"/>
+    </resultMap>
+
+    <sql id="selectRestaurantColumn">
+        REST_NO,
+        REST_NAME,
+        CATEGORY,
+        MIN_PRICE,
+        DELIVERY_FEE
+    </sql>
+
+	<select id="findAll" resultMap="restaurantResultSet">
+		SELECT
+        	   REST_NO,
+        	   REST_NAME,
+        	   CATEGORY,
+        	   MIN_PRICE,
+        	   DELIVERY_FEE
+    	  FROM 
+    		   RESTAURANT
+    	  ORDER 
+    	  	 BY 
+    	  	 	REST_NO DESC
+	</select>
+
+	<select id="findByCategory" resultMap="restaurantResultSet">
+    	SELECT
+           	   REST_NO
+           	 , REST_NAME
+             , CATEGORY
+             , MIN_PRICE
+             , DELIVERY_FEE
+    	FROM 
+    	       RESTAURANT
+   		<where>
+        <choose>
+            <when test="category != null and category != ''">
+                CATEGORY = #{category}
+            </when>
+            <otherwise>
+                CATEGORY IN ('분식', '치킨', '중식', '피자')
+            </otherwise>
+        </choose>
+    </where>
+</select>
+
+	<resultMap id="menuResultMap" type="menu">
+   		<id column="MENU_NO" property="menuNo"/>
+    	<result column="MENU_NAME" property="menuName"/>
+    	<result column="PRICE" property="price"/>
+    	<result column="SOLD_OUT" property="soldout"/>
+    	<result column="REST_NO" property="restNo"/>
+	</resultMap>
+
+<select id="selectMenuByRestaurant" resultMap="menuResultMap">
+
+    SELECT
+      	   MENU_NO
+         , MENU_NAME
+         , PRICE
+         , SOLD_OUT
+         , REST_NO
+      FROM 
+    	   MENU
+     WHERE 
+    	   REST_NO = #{restaurantNo}
+</select>	
+</mapper>  
